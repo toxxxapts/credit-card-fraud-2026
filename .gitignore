@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+kaggle.json
+*.pem
+
+# Competition data
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.zip
+
+# Generated artifacts
+models/*
+!models/.gitkeep
+submissions/*
+!submissions/.gitkeep
+outputs/*
+!outputs/figures/
+outputs/figures/*
+!outputs/figures/.gitkeep
+catboost_info/
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

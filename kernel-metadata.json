@@ -1,0 +1,13 @@
+{
+  "id": "toxxxa/credit-card-fraud-2026",
+  "title": "Credit Card Fraud 2026 \u2014 CatBoost CV Baseline",
+  "code_file": "notebooks/01_eda_and_catboost_baseline.ipynb",
+  "language": "python",
+  "kernel_type": "notebook",
+  "is_private": true,
+  "enable_gpu": false,
+  "enable_internet": false,
+  "competition_sources": [
+    "playground-series-s6e11"
+  ]
+}
