@@ -1,36 +1,47 @@
-# Model Card — Credit Card Fraud Detection
+# Credit Card Fraud Model Card
 
-## Intended use
+## Scope
 
-Estimate a transaction-level fraud probability for the Kaggle Playground Series S6E11 dataset and support educational analysis of imbalanced binary classification.
+This repository is an educational study of imbalanced classification and validation. Its executed real-data benchmark uses the historical Worldline/ULB Credit Card Fraud Detection dataset obtained from the public URL in TensorFlow's official tutorial. It is separate from the Kaggle Playground S6E11 workflow.
 
-## Not intended for
+## Data
 
-- real banking decisions;
-- automatically blocking customer transactions;
-- deployment without fairness, privacy, calibration, drift, and security reviews;
-- inferring criminal behavior about real individuals.
+The verified CSV has 284,807 rows, 492 fraud labels and 31 columns. SHA-256 is recorded in the README and metrics. There are no missing values in the downloaded file. The benchmark removes 1,081 exact full-row duplicates before splitting, leaving 283,726 observations and 473 fraud labels. No raw records or trained model binaries are committed.
 
-## Model
+Features are V1–V28 plus log1p(Amount). Time determines the split and is excluded from model inputs. The supplied PCA transformation is already part of the source data; it cannot be refit using training data alone. There are no card identifiers to verify independence between customers.
 
-Primary baseline: CatBoost gradient-boosted decision trees with native categorical-feature support.
+## Protocol fixed before test evaluation
 
-## Validation
+Sort by Time. Approximate 60/20/20 split; retain equal Time values in the same partition:
 
-Stratified K-fold cross-validation with out-of-fold predictions. Main metric: ROC AUC. Secondary metric: PR AUC.
+| Partition | Time range in seconds | Rows | Fraud labels |
+|---|---:|---:|---:|
+| Training | 0–120392 | 170235 | 342 |
+| Validation | 120393–145233 | 56745 | 57 |
+| Test | 145234–172792 | 56746 | 74 |
 
-## Threshold policy
+Fit two prespecified models on training only. Logistic regression uses a StandardScaler fitted only on training. Histogram gradient boosting uses 150 iterations, learning rate 0.05, at most 15 leaves, minimum leaf size 40, L2 regularization 2 and no early stopping. Select the model with highest validation average precision. For each model, select a decision threshold minimizing validation FP + 20×FN; freeze that choice before predicting test data.
 
-Kaggle submissions use continuous probabilities. A separate cost-sensitive threshold is calculated from out-of-fold predictions for educational business analysis. It must not be treated as a production policy.
+No source rebalancing, SMOTE, target encoding or test-based hyperparameter tuning is used. Reporting both fixed models on test is a comparison; the selected model remains the one chosen on validation.
 
-## Risks and limitations
+## Results
 
-1. Playground data are synthetically generated and may contain patterns unlike real payment systems.
-2. Random stratified validation may overestimate performance when real deployment has temporal drift.
-3. Class weighting can improve minority learning but does not guarantee calibrated probabilities.
-4. Feature importance describes model behavior, not causality.
-5. Fraud strategies evolve; production systems require monitoring and frequent retraining.
+Histogram gradient boosting was selected on validation AP 0.7618. Test ROC AUC is 0.9829 and AP is 0.7859. The test prevalence, and therefore AP of the constant-score baseline, is 0.001304. Logistic regression gives test ROC AUC 0.9714 and AP 0.6946.
 
-## Next validation step
+At the frozen threshold 0.0967235687, HGB produces TP 56, FP 15, FN 18 and TN 56657. Precision is 78.87% and recall 75.68%. At the generic threshold 0.5 it produces TP 51, FP 9, FN 23 and TN 56663. Lowering the threshold catches 5 additional frauds and adds 6 false alerts on this test set.
 
-Add a chronological holdout if a reliable transaction-time variable is present, then compare it with random stratified CV to quantify temporal generalization loss.
+Illustrative cost is 375 at the validation-selected threshold, 469 at 0.5 and 1480 if every transaction is labelled non-fraud. These are abstract units from a stated hypothetical cost ratio. They are not savings estimates, money or production economics.
+
+Only 74 positive test events are available. The independent-binomial Wilson interval for recall is approximately 64.8%–84.0%, and for precision approximately 68.0%–86.8%. Transactions may be dependent, so these intervals can understate uncertainty. AP and ROC AUC are point estimates; no bootstrap interval is claimed.
+
+## Practical limits
+
+Historical European data does not show present-day performance in Kazakhstan. Exact deduplication does not remove every related transaction. Upstream anonymization prevents auditing the original feature transformation. Cost-based threshold selection can overfit the 57 positive validation events; the test evaluation is therefore essential. Scores are not guaranteed calibrated probabilities. No live bank integration, fraud investigation or automated blocking has been implemented.
+
+## Kaggle S6E11 workflow
+
+The separate CLI uses a random stratified holdout and development-only stratified CV. Numerical imputation and scaling are learned inside each training fold. CatBoost preserves native numerical missing values rather than computing global medians. Thresholds are selected on development OOF scores and assessed on untouched holdout predictions. After reporting holdout results, a separate final fit uses all supplied labels to produce the Kaggle test submission. No authenticated competition data was available in this session; no real S6E11 score is claimed.
+
+## Reproducibility
+
+Run `python -m src.reference_benchmark`. Full parameters, dataset digest, package versions, split counts, thresholds, confusion counts and metrics are recorded in `docs/reference/metrics.json`. The executable source and the generated standalone notebook share the same functions.

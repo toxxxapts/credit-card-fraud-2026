@@ -1,16 +1,12 @@
-.PHONY: install test download train clean
-
+.PHONY: install test reference demo train
 install:
-	python -m pip install -r requirements.txt
-
+	python -m pip install -r requirements-core.txt
 test:
-	pytest -q
-
-download:
-	python scripts/download_data.py
-
+	python -m unittest discover -s tests -v
+reference:
+	python -m src.reference_benchmark
+demo:
+	python scripts/make_demo_data.py
+	python -m src.train --data-dir data/demo --output-dir outputs/demo --dataset-label "Synthetic software fixture only"
 train:
-	python -m src.train --data-dir data/raw --folds 3 --iterations 800
-
-clean:
-	python -c "from pathlib import Path; import shutil; [shutil.rmtree(p, ignore_errors=True) for p in [Path('models'), Path('outputs'), Path('submissions')]]"
+	python -m src.train --data-dir data/raw --model logistic

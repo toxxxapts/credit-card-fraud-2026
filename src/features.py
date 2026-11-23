@@ -107,9 +107,10 @@ def _to_binary(series: pd.Series) -> pd.Series:
 def prepare_model_frames(
     train: pd.DataFrame,
     test: pd.DataFrame,
+    use_engineered_features: bool = True,
 ) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame, pd.Series]:
-    train_fe = engineer_features(train)
-    test_fe = engineer_features(test)
+    train_fe = engineer_features(train) if use_engineered_features else train.copy()
+    test_fe = engineer_features(test) if use_engineered_features else test.copy()
 
     y = pd.to_numeric(train_fe[TARGET], errors="raise").astype("int8")
     test_ids = test_fe[ID_COLUMN].copy()
@@ -118,8 +119,9 @@ def prepare_model_frames(
     X = train_fe.drop(columns=[column for column in drop_columns if column in train_fe.columns])
     X_test = test_fe.drop(columns=[column for column in drop_columns if column in test_fe.columns])
 
-    if list(X.columns) != list(X_test.columns):
-        X_test = X_test.reindex(columns=X.columns)
+    if set(X.columns) != set(X_test.columns):
+        raise ValueError("Train and test feature names must match exactly.")
+    X_test = X_test.loc[:, X.columns]
 
     return X, y, X_test, test_ids
 
@@ -135,21 +137,19 @@ def clean_for_catboost(
     test: pd.DataFrame,
     categorical_columns: Iterable[str],
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Convert rows without learning statistics; keep numeric NaNs for CatBoost."""
     train_clean = train.copy()
     test_clean = test.copy()
     categorical_set = set(categorical_columns)
 
     for column in train_clean.columns:
         if column in categorical_set:
-            train_clean[column] = train_clean[column].astype("string").fillna("__MISSING__")
-            test_clean[column] = test_clean[column].astype("string").fillna("__MISSING__")
+            train_clean[column] = train_clean[column].astype("string").fillna("__MISSING__").astype(str)
+            test_clean[column] = test_clean[column].astype("string").fillna("__MISSING__").astype(str)
         else:
             train_clean[column] = pd.to_numeric(train_clean[column], errors="coerce")
             test_clean[column] = pd.to_numeric(test_clean[column], errors="coerce")
-            median = train_clean[column].median()
-            if pd.isna(median):
-                median = 0.0
-            train_clean[column] = train_clean[column].fillna(median)
-            test_clean[column] = test_clean[column].fillna(median)
+            train_clean[column] = train_clean[column].replace([np.inf, -np.inf], np.nan)
+            test_clean[column] = test_clean[column].replace([np.inf, -np.inf], np.nan)
 
     return train_clean, test_clean

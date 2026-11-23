@@ -41,3 +41,8 @@ catboost_info/
 Thumbs.db
 .vscode/
 .idea/
+
+# Downloaded reference datasets and synthetic software fixtures
+data/reference/
+data/demo/
+*.partial
