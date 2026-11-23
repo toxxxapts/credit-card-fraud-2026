@@ -1,44 +1,80 @@
-# Как работать с проектом
+# Как запустить и объяснить проект
 
-## Что мы решаем
+## Что уже выполнено
 
-Модель получает данные об операции и возвращает вероятность мошенничества. В Kaggle нужно отправлять не готовые ответы `0/1`, а вероятности — например `0.013` или `0.87`.
+В проект добавлен настоящий эксперимент на открытых транзакциях Worldline/ULB. Сравнены логистическая регрессия и градиентный бустинг. Обучение, выбор порога и финальная проверка разделены по времени. Метрики посчитаны кодом; это не сгенерированные примеры и не результат Kaggle S6E11.
 
-## Почему Accuracy здесь плохая
+Для соревнования S6E11 отдельно сохранён готовый конвейер. Его реальные метрики появятся только после запуска на скачанных через ваш Kaggle-аккаунт train.csv и test.csv.
 
-Если мошеннических операций около 1–2%, модель может всегда отвечать «не мошенничество» и получить примерно 98–99% Accuracy. Практической пользы от неё не будет.
+## Самый простой запуск
 
-Поэтому мы смотрим:
+1. Скачайте нужную ветку репозитория через Code → Download ZIP и распакуйте архив.
+2. Откройте терминал в папке с README.md.
+3. Установите Python 3.10 или новее, если его нет.
+4. Выполните команды ниже.
 
-- **ROC AUC** — насколько хорошо модель ранжирует fraud выше normal;
-- **PR AUC** — насколько хорошо модель работает именно с редким положительным классом;
-- **Recall** — сколько мошеннических операций нашли;
-- **Precision** — сколько тревог действительно оказались мошенничеством.
+```bash
+python -m venv .venv
+```
 
-## Что делает код
+Windows:
 
-1. Загружает `train.csv` и `test.csv`.
-2. Создаёт дополнительные признаки.
-3. Делит train на несколько stratified folds.
-4. Обучает CatBoost несколько раз.
-5. Получает out-of-fold predictions для честной оценки.
-6. Усредняет test predictions разных folds.
-7. Создаёт `submissions/submission_catboost.csv`.
+```powershell
+.venv\Scripts\activate
+```
 
-## Почему CatBoost
+macOS или Linux:
 
-В данных есть числовые, категориальные и логические признаки. CatBoost умеет работать с категориями напрямую и хорошо изучает нелинейные взаимодействия.
+```bash
+source .venv/bin/activate
+```
 
-## Что объяснить преподавателю или на интервью
+Далее на любой системе:
 
-> I used stratified cross-validation because the target is highly imbalanced. The official metric is ROC AUC, but I also report PR AUC because it focuses more on the rare fraud class. CatBoost was selected because it handles mixed tabular data and categorical variables naturally. I generated out-of-fold probabilities to avoid evaluating the model on observations it had already seen.
+```bash
+python -m pip install -r requirements-core.txt
+python -m src.reference_benchmark
+```
 
-## Как запустить на Kaggle
+При первом запуске с официального публичного адреса TensorFlow скачается CSV около 151 МБ. Результаты появятся в outputs/reference. Это требует интернета только для загрузки данных; платный API и ключи не нужны.
 
-1. Join Competition и принять правила.
-2. Code → New Notebook.
-3. Добавить competition data.
-4. Загрузить notebook из папки `notebooks`.
-5. Run All.
-6. Save Version → Save & Run All.
-7. В Output выбрать `submission.csv` и нажать Submit to Competition.
+Если удобнее ноутбук, откройте notebooks/02_temporal_reference_benchmark.ipynb в Jupyter или Colab. Он самодостаточный и не требует доступа к приватному GitHub. Запустите все ячейки сверху вниз.
+
+## Какие файлы смотреть
+
+- metrics.json — числа, параметры и описание разбиения.
+- frozen_selection.json — модель и порог, выбранные до просмотра test.
+- evaluation.png — ROC и precision-recall графики.
+- test_predictions.csv — истинные метки и оценки моделей для test.
+- model.joblib — обученная модель этого эксперимента.
+
+Сохранённые в docs/reference результаты относятся к проверенному запуску 23 ноября 2026 года. Новый запуск создаст отдельные файлы в outputs/reference.
+
+## Что означают результаты
+
+После удаления 1081 точного дубля осталось 283726 транзакций. На финальную проверку выделено 56746 самых поздних транзакций, среди которых 74 мошеннические. Градиентный бустинг выбран по validation до этой проверки. На test он получил ROC AUC 0.9829 и average precision 0.7859.
+
+Порог 0.0967 выбран по validation при условном соотношении цены пропуска к ложной тревоге 20 к 1. Он нашёл 56 из 74 мошеннических транзакций, пропустил 18 и дал 15 ложных тревог. Из 71 тревоги 56 верные: precision 78.9%. Из всех 74 fraud обнаружено 56: recall 75.7%.
+
+Это не «точность 98 процентов». ROC AUC характеризует ранжирование, а не долю правильных предсказаний. AP — отдельная метрика precision и recall, которая учитывает порядок оценок.
+
+## Запуск соревнования
+
+После официального получения данных Kaggle положите train.csv, test.csv и sample_submission.csv в data/raw.
+
+```bash
+python -m src.train --data-dir data/raw --model logistic
+```
+
+Для CatBoost:
+
+```bash
+python -m pip install "catboost>=1.2.7,<2.0"
+python -m src.train --data-dir data/raw --model catboost
+```
+
+Итоговый submission.csv появится в outputs/competition. Скрипт не отправляет его автоматически. Для сравнения исходных и добавленных признаков используйте --features raw и разные --output-dir. Нельзя много раз подбирать модель по одному и тому же holdout и продолжать называть его независимой проверкой.
+
+## Перед интервью
+
+Самостоятельно запустите проект и разберите src/reference_benchmark.py. В docs/PROJECT_DEFENSE_RU_EN.md есть короткий рассказ и вопросы. Описывайте собственный вклад точно: новый код и эксперимент подготовлены с помощью AI; понимание и самостоятельное воспроизведение нужно продемонстрировать вам.

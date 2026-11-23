@@ -1,0 +1,296 @@
+{
+  "dataset": "Worldline/ULB Credit Card Fraud Detection reference benchmark",
+  "not_competition": "These are not Kaggle Playground S6E11 scores.",
+  "source_page": "https://www.tensorflow.org/tutorials/structured_data/imbalanced_data",
+  "original_dataset_page": "https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud",
+  "download_url": "https://storage.googleapis.com/download.tensorflow.org/data/creditcard.csv",
+  "sha256": "76274b691b16a6c49d3f159c883398e03ccd6d1ee12d9d8ee38f4b4b98551a89",
+  "raw_rows": 284807,
+  "raw_positives": 492,
+  "exact_duplicate_rows_removed": 1081,
+  "rows_after_deduplication": 283726,
+  "split_protocol": "chronological approximately 60/20/20; equal Time values never cross boundaries",
+  "time_boundaries_seconds": [
+    120393.0,
+    145234.0
+  ],
+  "features": [
+    "V1",
+    "V2",
+    "V3",
+    "V4",
+    "V5",
+    "V6",
+    "V7",
+    "V8",
+    "V9",
+    "V10",
+    "V11",
+    "V12",
+    "V13",
+    "V14",
+    "V15",
+    "V16",
+    "V17",
+    "V18",
+    "V19",
+    "V20",
+    "V21",
+    "V22",
+    "V23",
+    "V24",
+    "V25",
+    "V26",
+    "V27",
+    "V28",
+    "log_amount"
+  ],
+  "seed": 42,
+  "partitions": {
+    "train": {
+      "rows": 170235,
+      "positives": 342,
+      "time_min": 0.0,
+      "time_max": 120392.0
+    },
+    "validation": {
+      "rows": 56745,
+      "positives": 57,
+      "time_min": 120393.0,
+      "time_max": 145233.0
+    },
+    "test": {
+      "rows": 56746,
+      "positives": 74,
+      "time_min": 145234.0,
+      "time_max": 172792.0
+    }
+  },
+  "cost_assumptions": {
+    "false_negative": 20.0,
+    "false_positive": 1.0,
+    "units": "illustrative abstract units, not measured financial costs"
+  },
+  "model_selection_rule": "highest validation average precision; settings fixed before test evaluation",
+  "threshold_selection_rule": "lowest validation FP*cost_FP + FN*cost_FN; then freeze",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scikit_learn": "1.8.0"
+  },
+  "models": {
+    "logistic_regression": {
+      "fit_seconds": 0.18635310599984223,
+      "parameters": {
+        "memory": "None",
+        "steps": "[('standardscaler', StandardScaler()), ('logisticregression', LogisticRegression(max_iter=1500, random_state=42))]",
+        "transform_input": "None",
+        "verbose": "False",
+        "standardscaler": "StandardScaler()",
+        "logisticregression": "LogisticRegression(max_iter=1500, random_state=42)",
+        "standardscaler__copy": "True",
+        "standardscaler__with_mean": "True",
+        "standardscaler__with_std": "True",
+        "logisticregression__C": "1.0",
+        "logisticregression__class_weight": "None",
+        "logisticregression__dual": "False",
+        "logisticregression__fit_intercept": "True",
+        "logisticregression__intercept_scaling": "1",
+        "logisticregression__l1_ratio": "0.0",
+        "logisticregression__max_iter": "1500",
+        "logisticregression__n_jobs": "None",
+        "logisticregression__penalty": "deprecated",
+        "logisticregression__random_state": "42",
+        "logisticregression__solver": "lbfgs",
+        "logisticregression__tol": "0.0001",
+        "logisticregression__verbose": "0",
+        "logisticregression__warm_start": "False"
+      },
+      "validation": {
+        "roc_auc": 0.968116337626454,
+        "average_precision": 0.6235602337565976,
+        "positive_prevalence": 0.0010044937879989425
+      },
+      "frozen_threshold": 0.03391662741659625,
+      "validation_threshold": {
+        "threshold": 0.03391662741659625,
+        "total_cost": 291.0,
+        "false_positives": 71,
+        "false_negatives": 11,
+        "true_positives": 46,
+        "true_negatives": 56617,
+        "precision": 0.39316239316239315,
+        "recall": 0.8070175438596491,
+        "alerts": 117,
+        "alert_rate": 0.002061855670103093,
+        "precision_wilson_95": [
+          0.309403674424791,
+          0.48371368575955376
+        ],
+        "recall_wilson_95": [
+          0.6865930975223603,
+          0.8886725301994945
+        ]
+      },
+      "test": {
+        "roc_auc": 0.9714268545790284,
+        "average_precision": 0.6945815755808413,
+        "positive_prevalence": 0.0013040566735981391
+      },
+      "test_threshold": {
+        "threshold": 0.03391662741659625,
+        "total_cost": 386.0,
+        "false_positives": 66,
+        "false_negatives": 16,
+        "true_positives": 58,
+        "true_negatives": 56606,
+        "precision": 0.46774193548387094,
+        "recall": 0.7837837837837838,
+        "alerts": 124,
+        "alert_rate": 0.0021851760476509358,
+        "precision_wilson_95": [
+          0.3822137004464401,
+          0.5552087908658616
+        ],
+        "recall_wilson_95": [
+          0.6772627498746149,
+          0.8622954834409498
+        ]
+      },
+      "test_at_0_5": {
+        "threshold": 0.5,
+        "total_cost": 736.0,
+        "false_positives": 16,
+        "false_negatives": 36,
+        "true_positives": 38,
+        "true_negatives": 56656,
+        "precision": 0.7037037037037037,
+        "recall": 0.5135135135135135,
+        "alerts": 54,
+        "alert_rate": 0.0009516089239770204,
+        "precision_wilson_95": [
+          0.5717242709884697,
+          0.8086257486782021
+        ],
+        "recall_wilson_95": [
+          0.40181114568899073,
+          0.6238821035165123
+        ]
+      }
+    },
+    "hist_gradient_boosting": {
+      "fit_seconds": 1.3858453829998325,
+      "parameters": {
+        "categorical_features": "from_dtype",
+        "class_weight": "None",
+        "early_stopping": "False",
+        "interaction_cst": "None",
+        "l2_regularization": "2.0",
+        "learning_rate": "0.05",
+        "loss": "log_loss",
+        "max_bins": "255",
+        "max_depth": "None",
+        "max_features": "1.0",
+        "max_iter": "150",
+        "max_leaf_nodes": "15",
+        "min_samples_leaf": "40",
+        "monotonic_cst": "None",
+        "n_iter_no_change": "10",
+        "random_state": "42",
+        "scoring": "loss",
+        "tol": "1e-07",
+        "validation_fraction": "0.1",
+        "verbose": "0",
+        "warm_start": "False"
+      },
+      "validation": {
+        "roc_auc": 0.9771257941282786,
+        "average_precision": 0.761781668660967,
+        "positive_prevalence": 0.0010044937879989425
+      },
+      "frozen_threshold": 0.09672356869376411,
+      "validation_threshold": {
+        "threshold": 0.09672356869376411,
+        "total_cost": 297.0,
+        "false_positives": 17,
+        "false_negatives": 14,
+        "true_positives": 43,
+        "true_negatives": 56671,
+        "precision": 0.7166666666666667,
+        "recall": 0.7543859649122807,
+        "alerts": 60,
+        "alert_rate": 0.00105736188210415,
+        "precision_wilson_95": [
+          0.5923271483560882,
+          0.8149317157156729
+        ],
+        "recall_wilson_95": [
+          0.628977037672441,
+          0.847671625297096
+        ]
+      },
+      "test": {
+        "roc_auc": 0.9829109088619958,
+        "average_precision": 0.7859303287886547,
+        "positive_prevalence": 0.0013040566735981391
+      },
+      "test_threshold": {
+        "threshold": 0.09672356869376411,
+        "total_cost": 375.0,
+        "false_positives": 15,
+        "false_negatives": 18,
+        "true_positives": 56,
+        "true_negatives": 56657,
+        "precision": 0.7887323943661971,
+        "recall": 0.7567567567567568,
+        "alerts": 71,
+        "alert_rate": 0.0012511895111549712,
+        "precision_wilson_95": [
+          0.6802502178379416,
+          0.8675744858230089
+        ],
+        "recall_wilson_95": [
+          0.6479367133123634,
+          0.8402350215921953
+        ]
+      },
+      "test_at_0_5": {
+        "threshold": 0.5,
+        "total_cost": 469.0,
+        "false_positives": 9,
+        "false_negatives": 23,
+        "true_positives": 51,
+        "true_negatives": 56663,
+        "precision": 0.85,
+        "recall": 0.6891891891891891,
+        "alerts": 60,
+        "alert_rate": 0.001057343248863356,
+        "precision_wilson_95": [
+          0.7388541093022145,
+          0.9190255941983225
+        ],
+        "recall_wilson_95": [
+          0.5766138969178798,
+          0.7830915919591632
+        ]
+      }
+    }
+  },
+  "limitations": [
+    "Historical European transaction data does not establish present-day Kazakhstan bank performance.",
+    "Cardholder identifiers are unavailable, so customer-disjoint validation cannot be verified.",
+    "Anonymized PCA features were supplied upstream; their original preprocessing cannot be refit.",
+    "Exact row deduplication does not identify every repeated customer or related transaction.",
+    "Only two fixed models and one temporal split were evaluated; no repeated test tuning was performed.",
+    "Prediction scores are not guaranteed calibrated probabilities; illustrative costs are assumptions.",
+    "Binomial Wilson intervals assume independent events; transaction dependence can widen uncertainty."
+  ],
+  "selected_model": "hist_gradient_boosting",
+  "dummy_test": {
+    "roc_auc": 0.5,
+    "average_precision": 0.0013040566735981391,
+    "positive_prevalence": 0.0013040566735981391
+  },
+  "always_negative_test_cost": 1480.0
+}
